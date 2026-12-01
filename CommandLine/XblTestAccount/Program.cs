@@ -762,7 +762,7 @@ namespace XblTestAccount
 
             if (xuids.Count == 0)
             {
-                Console.Error.WriteLine($"Error: the {verb} action requires at least one XUID or a file of them, for example \"{ToolName} people {verb} 2814634367189023\".");
+                Console.Error.WriteLine($"Error: the {verb} action requires at least one XUID or a file of them, for example \"{ToolName} people {verb} 1234567890123456\".");
                 return UsageError(() => WritePeopleChangeHelp(action));
             }
 
@@ -990,7 +990,7 @@ namespace XblTestAccount
             {
                 if (!XuidList.TryParse(value.Key, out string xuid))
                 {
-                    Console.Error.WriteLine($"Error: \"{value.Key}\" {value.Value} is not a XUID. Expected a number such as 2814634367189023.");
+                    Console.Error.WriteLine($"Error: \"{value.Key}\" {value.Value} is not a XUID. Expected a number such as 1234567890123456.");
                     if (value.Value != "on the command line")
                     {
                         Console.Error.WriteLine("A file must be a plain list of XUIDs, or a CSV with a Xuid column.");
@@ -1831,7 +1831,7 @@ namespace XblTestAccount
             Console.WriteLine();
             WriteEntries(new[]
             {
-                Entry("xuid", "i.e. 2814634367189023"),
+                Entry("xuid", "i.e. 1234567890123456"),
                 Entry("-f, --file", "Optional. A file of XUIDs: a plain list separated by spaces, commas or new lines, or a CSV export of test accounts from Partner Center, read by its Xuid column."),
                 Entry("--help", HelpHelp),
             });

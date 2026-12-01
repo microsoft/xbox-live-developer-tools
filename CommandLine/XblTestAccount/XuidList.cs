@@ -19,7 +19,7 @@ namespace XblTestAccount
 
         private static readonly char[] ListSeparators = { ' ', '\t', '\r', '\n', ',', ';' };
 
-        // A Partner Center export writes a XUID as ="2814634367189023" so that spreadsheets keep it as text.
+        // A Partner Center export writes a XUID as ="1234567890123456" so that spreadsheets keep it as text.
         private static readonly char[] ValueDecoration = { '=', '"', '\'', ' ', '\t' };
 
         /// <summary>

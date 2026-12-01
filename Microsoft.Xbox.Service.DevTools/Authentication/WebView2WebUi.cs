@@ -112,6 +112,7 @@ namespace Microsoft.Xbox.Services.DevTools.Authentication
                                 AllowSingleSignOnUsingOSPrimaryAccount = this.allowSingleSignOn,
                             };
                             string userDataFolder = Path.Combine(ClientSettings.Singleton.CacheFolder, "WebView2", this.profileName);
+                            EmbeddedWebView2Loader.Use();
                             CoreWebView2Environment environment = await CoreWebView2Environment.CreateAsync(null, userDataFolder, options);
                             await webView.EnsureCoreWebView2Async(environment);
 

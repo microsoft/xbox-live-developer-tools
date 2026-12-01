@@ -220,16 +220,16 @@ anyone on the blocked list; `unblock` them first.
 People lists for {gamertag} ({xuid}):
 
 Following (2):
-    2814634367189023  favorite, follows back
-    2814634367189024
+    {xuid1}  favorite, follows back
+    {xuid2}
 
 Blocked (0):
     (none)
 
 Muted (1):
-    2814634367189025
+    {xuid3}
 
-> XblTestAccount.exe people mute 2814634367189024
+> XblTestAccount.exe people mute {xuid2}
 Muting 1 person as {gamertag} ({xuid}).
 Done. Run "XblTestAccount people show --muted" to see the list.
 It can take a moment for the change to show.
