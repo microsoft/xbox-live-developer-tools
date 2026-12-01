@@ -115,6 +115,7 @@
     <Compile Include="Authentication\IAuthContext.cs" />
     <Compile Include="Authentication\DevAccount.cs" />
     <Compile Include="Authentication\DevAccountSource.cs" />
+    <Compile Include="Authentication\EmbeddedWebView2Loader.cs" />
     <Compile Include="Authentication\MsalTestAuthContext.cs" />
     <Compile Include="Authentication\MsalTokenCache.cs" />
     <Compile Include="Authentication\TestAccount.cs" />
@@ -193,6 +194,20 @@
     <None Include="App.config" />
     <None Include="Microsoft.Xbox.Live.SDK.DevTools.nuspec" />
     <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\packages\Microsoft.Web.WebView2.1.0.2420.47\runtimes\win-x86\native\WebView2Loader.dll">
+      <Link>WebView2Loader\x86\WebView2Loader.dll</Link>
+      <LogicalName>WebView2Loader.x86.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\packages\Microsoft.Web.WebView2.1.0.2420.47\runtimes\win-x64\native\WebView2Loader.dll">
+      <Link>WebView2Loader\x64\WebView2Loader.dll</Link>
+      <LogicalName>WebView2Loader.x64.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\packages\Microsoft.Web.WebView2.1.0.2420.47\runtimes\win-arm64\native\WebView2Loader.dll">
+      <Link>WebView2Loader\arm64\WebView2Loader.dll</Link>
+      <LogicalName>WebView2Loader.arm64.dll</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <Analyzer Include="..\packages\StyleCop.Analyzers.1.0.2\analyzers\dotnet\cs\StyleCop.Analyzers.CodeFixes.dll" />
