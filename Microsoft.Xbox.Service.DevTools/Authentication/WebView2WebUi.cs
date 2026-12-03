@@ -110,6 +110,9 @@ namespace Microsoft.Xbox.Services.DevTools.Authentication
                             var options = new CoreWebView2EnvironmentOptions
                             {
                                 AllowSingleSignOnUsingOSPrimaryAccount = this.allowSingleSignOn,
+
+                                // Use fake media devices so pages listing cameras don't trigger the Windows camera prompt.
+                                AdditionalBrowserArguments = "--use-fake-device-for-media-stream",
                             };
                             string userDataFolder = Path.Combine(ClientSettings.Singleton.CacheFolder, "WebView2", this.profileName);
                             EmbeddedWebView2Loader.Use();
