@@ -831,6 +831,14 @@ namespace XblTestAccount
                 return -1;
             }
 
+            bool privacyAction = action == PeopleAction.Block || action == PeopleAction.Unblock || action == PeopleAction.Mute || action == PeopleAction.Unmute;
+            if (privacyAction && xuids.Count > PeopleClient.PrivacyChangeLimit)
+            {
+                Console.Error.WriteLine($"Error: {xuids.Count} XUIDs were given, but the service lets an account {verb} no more than {PeopleClient.PrivacyChangeLimit} people in 5 minutes.");
+                Console.Error.WriteLine($"Split the list and {verb} the rest at least 5 minutes later.");
+                return -1;
+            }
+
             int batchSize = PeopleClient.GetBatchSize(action);
             int delay = PeopleClient.GetBatchDelayMilliseconds(action);
             int batches = (xuids.Count + batchSize - 1) / batchSize;
@@ -887,6 +895,15 @@ namespace XblTestAccount
                     {
                         failed.AddRange(await PeopleClient.ApplyAsync(sandbox, action, batch));
                     }
+                    catch (HttpRequestException ex) when (ex.Message.Contains("HTTP 503") && PeopleClient.CanConfirm(action))
+                    {
+                        // The service can time out on a change and still apply it.
+                        Console.WriteLine("The service timed out. Checking whether the change went through...");
+                        if (!await PeopleClient.ConfirmAppliedAsync(sandbox, action, testAccount.Xuid, batch))
+                        {
+                            throw;
+                        }
+                    }
                     catch (TaskCanceledException ex)
                     {
                         // HttpClient reports its timeout as a cancellation.
@@ -917,6 +934,11 @@ namespace XblTestAccount
                 else if ((action == PeopleAction.Follow || action == PeopleAction.Friend) && ex.Message.Contains("HTTP 429"))
                 {
                     Console.Error.WriteLine($"The service allows 100 follows per 30 seconds and {PeopleClient.FollowLimit} per 12 hours.");
+                }
+                else if (privacyAction && ex.Message.Contains("HTTP 429"))
+                {
+                    Console.Error.WriteLine("The service allows one block or mute change every 15 seconds and 5 every 5 minutes, and rejected requests count toward both. Wait 5 minutes before trying again.");
+                    Console.Error.WriteLine("When scripting, run block, unblock, mute and unmute commands at least 60 seconds apart.");
                 }
 
                 return -1;
@@ -1846,6 +1868,11 @@ namespace XblTestAccount
             if (action == PeopleAction.Follow)
             {
                 notes.Add($"The service lets an account follow no more than {PeopleClient.FollowLimit} people in 12 hours.");
+            }
+
+            if (action == PeopleAction.Block || action == PeopleAction.Unblock || action == PeopleAction.Mute || action == PeopleAction.Unmute)
+            {
+                notes.Add($"The service lets an account make no more than 5 block or mute changes in 5 minutes, so a list of more than {PeopleClient.PrivacyChangeLimit} people is refused.");
             }
 
             if (action == PeopleAction.Follow || action == PeopleAction.Friend)

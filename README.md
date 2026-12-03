@@ -208,10 +208,16 @@ plain list separated by spaces, commas or new lines, or a CSV export of test acc
 by its `Xuid` column. Repeated XUIDs and the signed in account's own XUID are skipped.
 
 Large lists are sent in batches: 50 people per request for the social actions and 100 for block and mute. `follow`
-waits 35 seconds between batches and `friend` waits 2 seconds, to stay inside the service's rate limit; press Ctrl+C to
-stop between batches. The service lets an account follow no more than 500 people in 12 hours, so `follow` refuses a
-longer list up front. Following or friending someone removes the account's block on them, so `follow` and `friend` skip
-anyone on the blocked list; `unblock` them first.
+waits 35 seconds between batches, `friend` waits 2 seconds, and block and mute changes wait 15 seconds, to stay inside
+the service's rate limit; press Ctrl+C to stop between batches. The service lets an account follow no more than 500
+people in 12 hours, so `follow` refuses a longer list up front, and block and mute changes refuse more than 500 people.
+If the service times out on a block or mute change (HTTP 503), the list is read back for up to a minute to check whether
+the change went through anyway. Following or friending someone removes the account's block on them, so `follow` and
+`friend` skip anyone on the blocked list; `unblock` them first.
+
+The service allows one block or mute change every 15 seconds and 5 every 5 minutes for each account, and rejected
+requests count toward both. When scripting, run `block`, `unblock`, `mute` and `unmute` commands at least 60 seconds
+apart. If the service throttles one with HTTP 429, wait 5 minutes before trying again.
 
 ***Success output example:***
 
