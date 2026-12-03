@@ -74,6 +74,14 @@ namespace XblTestAccount
         /// </summary>
         internal const int FollowLimit = 500;
 
+        /// <summary>
+        /// The most people one block or mute command changes: 5 requests of 100, the privacy
+        /// service's limit per 5 minutes.
+        /// </summary>
+        internal const int PrivacyChangeLimit = 500;
+
+        private const int ConfirmAttempts = 12;
+        private const int ConfirmDelayMilliseconds = 5000;
         private const string DefaultContractVersion = "2";
         private const string FollowingEndpoint = "https://social.xboxlive.com/users/me/people";
         private const string BlockedEndpointFormat = "https://privacy.xboxlive.com/users/xuid({0})/people/avoid";
@@ -131,6 +139,52 @@ namespace XblTestAccount
                 sandbox, HttpMethod.Post, endpoint.Uri, endpoint.ContractVersion, payload.ToString(Formatting.None));
 
             return ParseFailures(response);
+        }
+
+        /// <summary>
+        /// Gets whether a change made by an action can be confirmed by reading the list back.
+        /// </summary>
+        internal static bool CanConfirm(PeopleAction action)
+        {
+            return Endpoints[action].PrivacyOperation != null;
+        }
+
+        /// <summary>
+        /// Reads the block or mute list until it shows a change, since the service can apply a
+        /// change after reporting that it failed.
+        /// </summary>
+        /// <param name="sandbox">The sandbox to authenticate against.</param>
+        /// <param name="action">The change that was made.</param>
+        /// <param name="ownerXuid">The XUID of the signed in account.</param>
+        /// <param name="xuids">The people the change was made to.</param>
+        /// <returns>True if the change applied to all of them.</returns>
+        internal static async Task<bool> ConfirmAppliedAsync(string sandbox, PeopleAction action, string ownerXuid, IList<string> xuids)
+        {
+            bool expectListed = Endpoints[action].PrivacyOperation == "Add";
+            bool blockList = action == PeopleAction.Block || action == PeopleAction.Unblock;
+
+            for (int attempt = 0; attempt < ConfirmAttempts; attempt++)
+            {
+                await Task.Delay(ConfirmDelayMilliseconds);
+
+                IList<string> list;
+                try
+                {
+                    list = blockList ? await GetBlockedAsync(sandbox, ownerXuid) : await GetMutedAsync(sandbox, ownerXuid);
+                }
+                catch (HttpRequestException)
+                {
+                    return false;
+                }
+
+                var listed = new HashSet<string>(list, StringComparer.Ordinal);
+                if (xuids.All(xuid => listed.Contains(xuid) == expectListed))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -250,6 +304,9 @@ namespace XblTestAccount
                 Uri = uri,
                 ContractVersion = DefaultContractVersion,
                 BatchSize = 100,
+
+                // The service allows one bulk list change per 15 seconds.
+                DelayMilliseconds = 15000,
                 PrivacyOperation = operation,
             };
         }
