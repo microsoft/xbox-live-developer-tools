@@ -20,8 +20,8 @@ To get access to Xbox Live services you must be a managed developer, enrolled in
 ## Command Line Executable Usage:
 
 Sign-in windows use the [Microsoft Edge WebView2 Runtime](https://go.microsoft.com/fwlink/p/?LinkId=2124703), which is
-included with Windows 11 and current Windows 10. Keep the `runtimes` folder next to the executables, because it contains
-the WebView2 loader.
+included with Windows 11 and current Windows 10. The WebView2 loader is embedded in the tools and extracted to the tool
+cache folder on first sign-in.
 
 ### XblDevAccount.exe
 
